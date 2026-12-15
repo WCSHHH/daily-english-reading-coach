@@ -1,0 +1,16 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+dist/
+.workbuddy/
+.agents/
+reports/
+selection-ledger.json
+difficulty-calibration.md
+!skills/daily-english-reading-coach/references/difficulty-calibration.md
+????-??-??-英语精读*.html
+????-??-??-英语精读*.md

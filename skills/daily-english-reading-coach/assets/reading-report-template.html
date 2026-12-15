@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日英语精读 · 标题占位</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2329; --sub:#5b6470;
+    --line:#e5e8ec; --accent:#2b6cb0; --accent-soft:#e8f1fb;
+    --hl:#f0f6ff; --shadow:0 1px 3px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.04);
+    --sidebar-w:288px; --topbar-h:52px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75;font-size:15.5px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* 顶栏 */
+  .topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);z-index:50;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);display:flex;align-items:center;
+    padding:0 20px;gap:12px}
+  .menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:8px;
+    width:38px;height:38px;cursor:pointer;align-items:center;justify-content:center;
+    font-size:18px;color:var(--ink)}
+  .topbar-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:16px;letter-spacing:.2px}
+
+  /* 布局 */
+  .layout{display:flex;max-width:1200px;margin:0 auto;padding-top:var(--topbar-h)}
+  .sidebar{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);position:sticky;
+    top:var(--topbar-h);height:calc(100vh - var(--topbar-h));overflow-y:auto;
+    background:var(--panel);border-right:1px solid var(--line);padding:22px 14px 40px}
+  .toc-search{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;
+    font-size:14px;background:var(--bg);color:var(--ink);outline:none;margin-bottom:14px}
+  .toc-search:focus{border-color:var(--accent);background:#fff}
+  .toc-list{list-style:none;margin:0;padding:0}
+  .toc-list li{margin:1px 0}
+  .toc-list a{display:block;padding:6px 10px;border-radius:6px;color:var(--sub);
+    font-size:13.5px;line-height:1.4;transition:background .15s,color .15s}
+  .toc-list a.lvl-3{padding-left:24px;font-size:13px;color:#7b8490}
+  .toc-list a:hover{background:var(--hl);color:var(--accent);text-decoration:none}
+  .toc-list a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .toc-empty{display:none;color:var(--sub);font-size:13px;padding:8px 10px}
+
+  .content{flex:1 1 auto;min-width:0;background:var(--panel);margin:22px 22px 60px;
+    padding:38px 46px 56px;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .content h1{font-size:29px;line-height:1.35;margin:0 0 8px;letter-spacing:-.3px}
+  .content .subtitle{color:var(--sub);font-size:14.5px;margin:0 0 30px;
+    padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .content h2{font-size:22px;margin:44px 0 16px;padding-bottom:10px;
+    border-bottom:2px solid var(--accent-soft);scroll-margin-top:calc(var(--topbar-h) + 18px);
+    break-after:avoid-page}
+  .content h3{font-size:17.5px;margin:28px 0 12px;color:#2c3e50;
+    scroll-margin-top:calc(var(--topbar-h) + 18px);break-after:avoid-page}
+  .content p{margin:12px 0}
+  .content ul,.content ol{margin:12px 0;padding-left:26px}
+  .content li{margin:6px 0}
+  .content table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14.5px}
+  .content th,.content td{border:1px solid var(--line);padding:10px 12px;
+    text-align:left;vertical-align:top}
+  .content th{background:var(--bg);font-weight:600;white-space:nowrap}
+  .content tr:nth-child(even) td{background:#fcfcfd}
+  code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.92em}
+  blockquote{margin:16px 0;padding:10px 18px;border-left:3px solid var(--accent);
+    background:var(--hl);color:#33404f;border-radius:0 8px 8px 0}
+  .word-card{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0;
+    background:#fcfdff}
+  .word-card .head{font-weight:700;font-size:16.5px;color:var(--accent)}
+  .word-card .pos{display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:20px;margin:0 6px;
+    vertical-align:middle}
+  .note{font-size:13.5px;color:var(--sub)}
+
+  /* 遮罩 */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:40}
+
+  /* 窄屏 */
+  @media (max-width:860px){
+    .menu-btn{display:inline-flex}
+    .sidebar{position:fixed;top:var(--topbar-h);left:0;z-index:45;
+      transform:translateX(-100%);transition:transform .25s ease;
+      box-shadow:var(--shadow)}
+    .sidebar.open{transform:translateX(0)}
+    .overlay.show{display:block}
+    .content{margin:14px 12px 40px;padding:26px 20px 40px}
+    .content h1{font-size:24px}
+    .content table{font-size:13px;display:block;overflow-x:auto}
+  }
+
+  /* 打印 */
+  @media print{
+    :root{--bg:#fff}
+    .topbar,.sidebar,.overlay{display:none !important}
+    .layout{display:block;padding-top:0;max-width:none}
+    .content{margin:0;padding:0;border:none;box-shadow:none}
+    body{font-size:11pt}
+    .content h2,.content h3{break-after:avoid-page}
+    table,.word-card,blockquote{break-inside:avoid}
+    a{color:inherit;text-decoration:underline}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="打开目录" aria-expanded="false">&#9776;</button>
+  <span class="topbar-title" id="topbarTitle">每日英语精读</span>
+</header>
+<div class="overlay" id="overlay"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <input type="text" class="toc-search" id="tocSearch" placeholder="搜索目录关键词…" aria-label="搜索目录">
+    <nav aria-label="文章目录"><ul class="toc-list" id="tocList"></ul></nav>
+    <div class="toc-empty" id="tocEmpty">没有匹配的章节</div>
+  </aside>
+
+  <!-- ↓↓↓ 只替换本容器的内容；用 h2 一级章节，h3 小节，目录会自动生成 ↓↓↓ -->
+  <main class="content" id="content">
+    <h1>标题占位：请替换为精读文章标题</h1>
+    <p class="subtitle">来源 · 日期 · 难度基准（雅思 7.5 → 8–9）</p>
+
+    <h2>一、今日候选文章清单</h2>
+    <p>在此填入 5–8 篇候选表格。标题与「访问原文」均用可点击的 HTML 链接。</p>
+
+    <h2>二、精读选择</h2>
+    <p>在此填入 3 条硬标准理由。</p>
+
+    <h2>三、单篇深度精读</h2>
+    <h3>3.1 来源核实表</h3>
+    <p>来源核实表与抓取说明。</p>
+    <h3>3.6 重点词汇</h3>
+    <p>词汇卡片示例：请根据输出规范替换为 10–12 个词条。</p>
+    <div class="word-card">
+      <div class="head">example <span class="pos">n.</span> /ɪɡˈzɑːmpl/</div>
+      <div>英文释义 + 中文释义。</div>
+      <div class="note">原句例句（取自原文）+ 例句中文翻译。</div>
+    </div>
+
+    <h2>四、输出式练习</h2>
+    <p>理解题、IELTS Task 2、听写/复述任务。</p>
+
+    <h2>五、交互约定</h2>
+    <p>邀请作答或指定其他文章的说明。</p>
+  </main>
+  <!-- ↑↑↑ 正文容器结束 ↑↑↑ -->
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var content=document.getElementById('content');
+  var tocList=document.getElementById('tocList');
+  var tocEmpty=document.getElementById('tocEmpty');
+  var search=document.getElementById('tocSearch');
+  var sidebar=document.getElementById('sidebar');
+  var menuBtn=document.getElementById('menuBtn');
+  var overlay=document.getElementById('overlay');
+  var topbarTitle=document.getElementById('topbarTitle');
+
+  // 1) 从正文标题自动生成目录（h2 一级 / h3 二级）
+  var heads=Array.prototype.slice.call(content.querySelectorAll('h2,h3'));
+  var links=[];
+  heads.forEach(function(h,idx){
+    var id=h.id||('sec-'+idx);
+    h.id=id;
+    var li=document.createElement('li');
+    var a=document.createElement('a');
+    a.href='#'+id;
+    a.textContent=h.textContent.trim();
+    a.className=(h.tagName==='H3')?'lvl-3':'lvl-2';
+    a.dataset.text=a.textContent.toLowerCase();
+    li.appendChild(a);
+    tocList.appendChild(li);
+    links.push(a);
+  });
+  // 顶栏标题取第一个 h1
+  var h1=content.querySelector('h1');
+  if(h1){topbarTitle.textContent=h1.textContent.trim();}
+
+  // 2) 平滑滚动 + 窄屏点击后收起
+  links.forEach(function(a){
+    a.addEventListener('click',function(e){
+      var target=document.getElementById(a.getAttribute('href').slice(1));
+      if(!target)return;
+      e.preventDefault();
+      target.scrollIntoView({behavior:'smooth',block:'start'});
+      history.replaceState(null,'',a.getAttribute('href'));
+      closeSidebar();
+    });
+  });
+
+  // 3) 滚动高亮：用视口坐标判断，避开 offsetParent 参照系问题
+  var ticking=false;
+  function lineY(){
+    var v=parseInt(getComputedStyle(document.documentElement)
+      .getPropertyValue('--topbar-h'),10);
+    return (isNaN(v)?52:v)+90;
+  }
+  function highlight(){
+    var line=lineY(),current=null;
+    for(var i=0;i<heads.length;i++){
+      if(heads[i].getBoundingClientRect().top<=line){current=heads[i];}else{break;}
+    }
+    links.forEach(function(a){
+      a.classList.toggle('active',!!current&&a.getAttribute('href')==='#'+current.id);
+    });
+    // 让高亮项在侧边栏内居中，只滚动侧边栏本身，不动正文
+    var active=tocList.querySelector('a.active');
+    if(active){
+      var r=active.getBoundingClientRect(),s=sidebar.getBoundingClientRect();
+      if(r.top<s.top+40||r.bottom>s.bottom-40){
+        sidebar.scrollTop+=(r.top-s.top)-(s.height/2-r.height/2);
+      }
+    }
+    ticking=false;
+  }
+  window.addEventListener('scroll',function(){
+    if(!ticking){ticking=true;requestAnimationFrame(highlight);}
+  },{passive:true});
+  window.addEventListener('resize',highlight);
+
+  // 4) 目录搜索
+  search.addEventListener('input',function(){
+    var q=search.value.trim().toLowerCase();
+    var found=0;
+    links.forEach(function(a){
+      var hit=a.dataset.text.indexOf(q)>=0;
+      a.parentElement.style.display=hit?'':'none';
+      if(hit)found++;
+    });
+    tocEmpty.style.display=found?'none':'block';
+  });
+
+  // 5) 窄屏折叠
+  function openSidebar(){sidebar.classList.add('open');overlay.classList.add('show');
+    menuBtn.setAttribute('aria-expanded','true');}
+  function closeSidebar(){sidebar.classList.remove('open');overlay.classList.remove('show');
+    menuBtn.setAttribute('aria-expanded','false');}
+  menuBtn.addEventListener('click',function(){
+    sidebar.classList.contains('open')?closeSidebar():openSidebar();
+  });
+  overlay.addEventListener('click',closeSidebar);
+
+  highlight();
+})();
+</script>
+</body>
+</html>

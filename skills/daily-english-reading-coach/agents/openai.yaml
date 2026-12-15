@@ -1,0 +1,7 @@
+interface:
+  display_name: "每日英语精读陪练"
+  short_description: "精读高于雅思7.5的英文文章，产出带侧边栏目录的HTML报告，逐期校准难度并轮换来源主题体裁视角"
+  default_prompt: "Use $daily-english-reading-coach to recommend and deeply annotate an English article above IELTS 7.5, then deliver a source-verified HTML reading report with exercises."
+
+policy:
+  allow_implicit_invocation: true
